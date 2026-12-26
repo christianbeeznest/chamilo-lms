@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
+use Chamilo\CoreBundle\Service\AccessUrl\AccessUrlAssigner;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
@@ -34,7 +35,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
-use UrlManager;
 
 use const ANONYMOUS;
 use const HRM;
@@ -56,6 +56,7 @@ final readonly class CourseSessionManager
         private SessionSubscriptionWriter $sessionSubscriptions,
         private ExtraFieldValuesRepository $extraFieldValuesRepository,
         private UserExtraFieldFilterHelper $userExtraFieldFilter,
+        private AccessUrlAssigner $accessUrlAssigner,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -462,7 +463,9 @@ final readonly class CourseSessionManager
 
         $currentUrl = $this->accessUrlHelper->getCurrent();
 
-        return UrlManager::add_user_to_url((int) $user->getId(), (int) $currentUrl->getId());
+        $this->accessUrlAssigner->add(AccessUrlRelUser::class, [(int) $user->getId()], (int) $currentUrl->getId());
+
+        return true;
     }
 
     /**
