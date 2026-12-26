@@ -19,6 +19,7 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use DateTimeZone;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use ZipArchive;
@@ -49,12 +50,14 @@ final class SessionDuplicatorTest extends WebTestCase
         $this->learner = $this->createUser('sd_learner');
         $this->course = $this->createCourse('SD Course');
         $this->session = $this->createSession('SD Session');
+        // The dates of the sessions are in UTC, whatever the time zone of PHP is.
+        $utc = new DateTimeZone('UTC');
         $this->session
-            ->setAccessStartDate(new DateTime('2020-01-01 08:00:00'))
-            ->setAccessEndDate(new DateTime('2020-02-01 08:00:00'))
-            ->setDisplayStartDate(new DateTime('2020-01-01 08:00:00'))
-            ->setDisplayEndDate(new DateTime('2060-02-01 08:00:00'))
-            ->setCoachAccessStartDate(new DateTime('2050-01-01 08:00:00'))
+            ->setAccessStartDate(new DateTime('2020-01-01 08:00:00', $utc))
+            ->setAccessEndDate(new DateTime('2020-02-01 08:00:00', $utc))
+            ->setDisplayStartDate(new DateTime('2020-01-01 08:00:00', $utc))
+            ->setDisplayEndDate(new DateTime('2060-02-01 08:00:00', $utc))
+            ->setCoachAccessStartDate(new DateTime('2050-01-01 08:00:00', $utc))
             ->setCoachAccessEndDate(null)
             ->setDescription('About the session')
             ->setVisibility(Session::INVISIBLE)
@@ -104,7 +107,7 @@ final class SessionDuplicatorTest extends WebTestCase
 
     public function testASessionToComeWithoutEndCanBeCopied(): void
     {
-        $this->session->setAccessStartDate(new DateTime('2050-01-01 08:00:00'))->setAccessEndDate(null);
+        $this->session->setAccessStartDate(new DateTime('2050-01-01 08:00:00', new DateTimeZone('UTC')))->setAccessEndDate(null);
         $this->getEntityManager()->flush();
 
         $data = $this->copyFromList('copy');
